@@ -14,12 +14,13 @@ import { trailMap } from "./world/trail";
 import { Wall } from "./world/wall";
 
 declare global { interface Window { Amogh?: { tuck(on?: boolean): void }; wall?: unknown } }
-type Mode = "open" | "walk" | "dark" | "wall" | "time" | "end" | "own";
+type Mode = "open" | "walk" | "dark" | "wall" | "time" | "end" | "own" | "trouble";
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, KEY = "lifelong-recall.1", MASK = 96;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function trouble(title: string, line: string) { document.body.dataset.mode = "trouble"; $("#trouble h2").textContent = title; $("#trouble p").textContent = line; }
+let mode: Mode = "open";
+function trouble(title: string, line: string) { mode = "trouble"; document.body.dataset.mode = "trouble"; $("#trouble h2").textContent = title; $("#trouble p").textContent = line; }
 $("#again").addEventListener("click", () => location.reload());
 
 // ---------- the wall ----------
@@ -28,7 +29,7 @@ try { wall = new Wall($<HTMLCanvasElement>("#wall"), Math.min(screen.width, scre
 catch (e) { trouble("This wall can't light up here.", "It needs WebGL 2. Try a newer browser, or turn on graphics acceleration."); throw e; }
 const model = new Model(fit as Fit), stones = new Stones(); stones.calm = calm;
 
-let walk: Walk = everything, cells: V[] = [], mem = new Memory(model), mode: Mode = "open", at = 0, upto = 0;       // upto: how many carvings are awake
+let walk: Walk = everything, cells: V[] = [], mem = new Memory(model), at = 0, upto = 0;       // upto: how many carvings are awake
 let W = innerWidth, H = innerHeight, tall = false, done = false, prog = 0, busy = 0, seenAct = -1;
 const target = { x: 0, y: 0, z: 1.5 }, vel = { x: 0, y: 0, z: 0 }, view = { pow: 0, moon: 0 };
 let reveal = new Float32Array(49), glow = new Float32Array(49), flash = new Float32Array(49), want = new Float32Array(49), show = new Float32Array(49);
@@ -244,10 +245,15 @@ function tick(dt: number) {
   if (mode === "time") { const w = slider.clientWidth, x = (+slider.value / 1000) * w; if (calm) moonX = x; else { moonV += (190 * (x - moonX) - 17 * moonV) * dt; moonX += moonV * dt; } $(".moon").style.transform = `translateX(${moonX}px) rotate(${moonX / 27}rad)`; }
   if (ready < n) { if (clock > 0.6 && ++lazy % 3 === 0) carve(ready++); } else if (ready !== n) ready = n;
 }
+/** True when only the flame flickers and dust drifts: nobody is touching, nothing is waking, the camera is home. */
+const resting = (now: number) => !pointer.down && now - pointer.last > 1200 && Math.abs(vel.x) + Math.abs(vel.y) + Math.abs(vel.z) < 0.004 && !flash.some((f) => f > 0) && wall.title.on !== 0.999 && (mode !== "dark" || stones.all.every((q) => Math.abs(q.vx) + Math.abs(q.vy) < 0.05 && !q.held && !q.home)) && (mode !== "time" || Math.abs(moonV) < 1);
+let odd = false, covered = 0;
 function loop(now: number) {
+  requestAnimationFrame(loop); if (mode === "trouble") return;
+  covered = mode === "own" ? covered + 1 : 0; if (covered > 50) { last = now; return; }                         // the paper hides the wall
+  if (ready >= walk.stops.length && resting(now)) { odd = !odd; if (odd) return; }                              // at rest, every other frame is enough
   const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw)); tick(dt); wall.draw(dt);
-  if (clock > 3 && raw < 0.4) { wall.slow = mix(wall.slow, raw, 0.05); if (wall.slow > 0.027 && wall.scale > 0.45) { wall.scale *= 0.85; wall.slow = 0.016; frame(); } }
-  requestAnimationFrame(loop);
+  if (clock > 1 && raw < 0.4 && !resting(now)) { wall.slow = mix(wall.slow, raw, 0.09); if (wall.slow > 0.0225 && wall.scale > 0.45) { wall.scale *= 0.82; wall.slow = 0.0165; frame(); } }
 }
 
 hang(everything); load(); if (upto) for (const [i, p] of kept().entries()) want[i] = mem.facts.has(walk.stops[i].id) ? p ** 2 : 0; frame(true); wall.lamp.x = -0.3; wall.lamp.y = -0.2;
