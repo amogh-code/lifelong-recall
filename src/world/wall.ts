@@ -11,7 +11,7 @@ export class Wall {
   gl: WebGL2RenderingContext;
   cam = { x: 0, y: 0, z: 1.5 };
   lamp = { x: 0, y: 0, z: 0.34, pow: 0, flame: 1, color: [1, 0.7, 0.4] as [number, number, number], far: 1 };
-  moon = 0; floor = 1e5; glow: [number, number, number] = [1.0, 0.52, 0.13]; active = -1; walked = 0; time = 0;
+  moon = 0; floor = 1e5; /** How much of the buried carving shows through the dust. */ hint = 0; glow: [number, number, number] = [1.0, 0.52, 0.13]; active = -1; walked = 0; time = 0;
   title = { x: 0, y: 0, size: 1, on: 0 }; niche = { x: 0, y: 0, on: 0 };
   /** Four numbers per carving: how much is carved, steady glow, flash, unused. */
   state = new Float32Array(64 * 4);
@@ -74,7 +74,7 @@ export class Wall {
     gl.uniform2f(w.u("uRes"), W, H); gl.uniform3f(w.u("uCam"), this.cam.x, this.cam.y, this.cam.z); gl.uniform3f(w.u("uLamp"), l.x, l.y, l.z * Math.sqrt(l.far)); gl.uniform3fv(w.u("uLampCol"), l.color);
     gl.uniform1f(w.u("uPow"), l.pow); gl.uniform1f(w.u("uFar"), l.far); gl.uniform1f(w.u("uFlame"), l.flame * Math.min(1, l.pow)); gl.uniform1f(w.u("uTime"), this.time); gl.uniform1f(w.u("uMoon"), this.moon); gl.uniform1f(w.u("uArtSize"), this.artSize); gl.uniform1f(w.u("uWalked"), this.walked);
     gl.uniform1i(w.u("uActive"), this.active); gl.uniform4f(w.u("uTitleBox"), this.title.x, this.title.y, this.title.size, this.title.on); gl.uniform3fv(w.u("uGlow"), this.glow); gl.uniform3f(w.u("uNiche"), this.niche.x, this.niche.y, this.niche.on);
-    gl.uniform1f(w.u("uFloor"), this.floor); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(w.u("uFloor"), this.floor); gl.uniform1f(w.u("uHint"), this.hint); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const n = Math.min(16, this.stones.length); if (n) {
       this.stones.slice(0, n).forEach((s, i) => this.sData.set([s.x, s.y, s.r, s.turn, s.art, s.seed, s.lift, s.alpha, s.glow, s.show], i * 10));

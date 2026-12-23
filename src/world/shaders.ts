@@ -25,7 +25,7 @@ void main(){ vec2 u = gl_FragCoord.xy / uSize; float e = 1.2 / uSize, h = height
 export const WALL = `#version 300 es
 precision highp float; precision highp sampler2DArray; out vec4 o;
 uniform vec2 uRes; uniform vec3 uCam; uniform vec3 uLamp; uniform vec3 uLampCol; uniform float uPow, uTime, uMoon, uArtSize, uWalked, uFlame, uFar;
-uniform sampler2D uRock, uPath, uState, uMask, uTitle; uniform sampler2DArray uArt; uniform highp isampler2D uCells; uniform int uActive; uniform vec4 uTitleBox; uniform vec3 uGlow; uniform vec3 uNiche; uniform float uFloor;
+uniform sampler2D uRock, uPath, uState, uMask, uTitle; uniform sampler2DArray uArt; uniform highp isampler2D uCells; uniform int uActive; uniform vec4 uTitleBox; uniform vec3 uGlow; uniform vec3 uNiche; uniform float uFloor, uHint;
 const float PANEL = .82; const float REACH = 4.;
 float hash(vec2 p){ vec3 a = fract(vec3(p.xyx) * .1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
 vec3 tone(vec3 c){ return (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); }
@@ -44,7 +44,7 @@ void main(){
   if(id >= 0 && all(greaterThan(uv, vec2(0.))) && all(lessThan(uv, vec2(1.)))){
     st = texelFetch(uState, ivec2(id, 0), 0); float lod = max(0., log2(px * uArtSize / PANEL)), e = max(1.4, exp2(lod)) / uArtSize; vec3 k = vec3(uv + peck, id);
     vec4 a = textureLod(uArt, k, lod); float rub = id == uActive ? texture(uMask, uv).r : 0.;
-    float vis = max(rub, smoothstep(0., .05, st.r * 1.06 - a.g) * step(.001, st.r));
+    float vis = max(rub, smoothstep(0., .05, st.r * 1.06 - a.g) * step(.001, st.r)); if(id == uActive) vis = max(vis, uHint);
     groove = a.r; paint = a.b * vis; vec2 g = vec2(textureLod(uArt, k + vec3(e, 0., 0.), lod).r - a.r, textureLod(uArt, k + vec3(0., e, 0.), lod).r - a.r);
     gs = g * vis * (e < .003 ? 1. : .75); groove *= vis; soft = (textureLod(uArt, k, 4.6).r + .8 * textureLod(uArt, k, 6.).r) * min(vis + .3 * st.r, 1.); vec2 ew = min(uv, 1. - uv); float win = smoothstep(0., .11, min(ew.x, ew.y)); soft *= win; dust = 1. - max(rub, st.r) * smoothstep(0., .2, min(ew.x, ew.y) + (r1.z - .5) * .12);
     glow = st.g;

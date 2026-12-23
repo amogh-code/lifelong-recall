@@ -99,10 +99,10 @@ function awake() {
 function touchWall(x: number, y: number, moved: number, dt: number) {
   if (mode === "open") { if (wall.title.on < 1) return; const g = brush(x, y, 0.15, pointer.down ? 0.55 : 0.34); if (g > 1e-4) wall.speck(x, y, 2, { spread: 0.07, speed: 0.12 }); if (prog > 0.5) begin(); return; }
   if (mode !== "walk" || done) return; const how = walk.acts[actOf(at)].touch;
-  if (how === "rub" || (how === "strike" && pointer.down && moved > 0.012)) { const g = brush(x, y, how === "rub" ? 0.085 : 0.1, (pointer.down ? 0.6 : 0.36) * clamp(moved * 40, 0.15, 1)); if (g > 1e-5) wall.speck(x, y, 1 + Math.floor(Math.min(4, g * 500)), { spread: 0.05, speed: 0.1, hot: how === "strike" }); }
-  if (prog > (how === "strike" ? 0.62 : 0.6)) awake(); void dt;
+  if (how === "rub" || (how === "strike" && pointer.down && moved > 0.012)) { prog += (pointer.down ? 0.05 : 0.025) * moved; const g = brush(x, y, how === "rub" ? 0.11 : 0.1, (pointer.down ? 0.6 : 0.36) * clamp(moved * 40, 0.15, 1)); if (g > 1e-5) wall.speck(x, y, 1 + Math.floor(Math.min(4, g * 500)), { spread: 0.05, speed: 0.1, hot: how === "strike" }); }
+  if (prog > (how === "strike" ? 0.55 : 0.5)) awake(); void dt;
 }
-function strike(x: number, y: number) { if (mode !== "walk" || done || walk.acts[actOf(at)].touch !== "strike") return; brush(x, y, 0.2, 1.1); snd.strike(); view.pow = 2.4; wall.speck(x, y, calm ? 8 : 34, { spread: 0.01, speed: 1.1, hot: true, size: 0.006, life: 0.8 }); if (navigator.vibrate) navigator.vibrate(12); if (prog > 0.62) awake(); }
+function strike(x: number, y: number) { if (mode !== "walk" || done || walk.acts[actOf(at)].touch !== "strike") return; brush(x, y, 0.22, 1.1); prog += 0.05; snd.strike(); view.pow = 2.4; wall.speck(x, y, calm ? 8 : 34, { spread: 0.01, speed: 1.1, hot: true, size: 0.006, life: 0.8 }); if (navigator.vibrate) navigator.vibrate(12); if (prog > 0.55) awake(); }
 
 function begin() {
   wall.title.on = 0.999; snd.settle(); snd.bloom(0); wall.speck(0, 0, calm ? 30 : 420, { spread: wall.title.size * 0.45, speed: 0.4, size: 0.012, life: 1.9 });
@@ -186,7 +186,7 @@ cv.addEventListener("pointerdown", (e) => {
 });
 let lastP = { x: 0, y: 0 };
 cv.addEventListener("pointermove", (e) => {
-  for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { moveTo(q); const m = Math.hypot(pointer.x - lastP.x, pointer.y - lastP.y); if (m < 0.5) { pointer.speed = mix(pointer.speed, m * 60, 0.3); const n = Math.max(1, Math.ceil(m / 0.04)); if (m > 0.001 && (!pointer.touch || pointer.down)) for (let k = 1; k <= n; k++) touchWall(mix(lastP.x, pointer.x, k / n), mix(lastP.y, pointer.y, k / n), m / n, 0); } lastP = { x: pointer.x, y: pointer.y }; }
+  for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { moveTo(q); const m = Math.hypot(pointer.x - lastP.x, pointer.y - lastP.y); if (m < 3) { pointer.speed = mix(pointer.speed, m * 60, 0.3); const n = Math.max(1, Math.ceil(m / 0.04)); if (m > 0.001 && (!pointer.touch || pointer.down)) for (let k = 1; k <= n; k++) touchWall(mix(lastP.x, pointer.x, k / n), mix(lastP.y, pointer.y, k / n), m / n, 0); } lastP = { x: pointer.x, y: pointer.y }; }
   if (gripped) { stones.hand = { x: pointer.x, y: pointer.y }; trail.push({ x: pointer.x, y: pointer.y, t: performance.now() }); if (trail.length > 6) trail.shift(); }
   if (mode === "dark" && !gripped && !pointer.touch) { const s = stones.at(pointer.x, pointer.y); hint(s && !done ? walk.stops[s.id].title : ""); }
   if (mode === "wall" && !pointer.touch) { const i = over(); tell(i >= 0 && i < upto ? { title: walk.stops[i].title, when: walk.stops[i].when } : undefined); cv.style.cursor = i >= 0 ? "pointer" : "default"; } else cv.style.cursor = "";
@@ -226,6 +226,7 @@ function tick(dt: number) {
   // press and hold: current runs through the grooves
   if (mode === "walk" && !done && walk.acts[actOf(at)].touch === "hold") { show[at] = clamp(show[at] + (pointer.down ? dt / 1.5 : -dt * 0.8), 0, 1); snd.hum(pointer.down ? 0.3 + show[at] : 0); glow[at] = show[at] * 0.7; if (pointer.down) { view.pow = mix(view.pow, 1.5, 0.05); if (Math.random() < 0.5) wall.speck(pointer.x, pointer.y, 1, { spread: 0.05, speed: 0.7, hot: true, life: 0.4, size: 0.005 }); } if (show[at] >= 1) awake(); }
   if (!pointer.down || idle) pointer.speed *= 1 - e(9); snd.rub(mode === "open" || (mode === "walk" && !done && walk.acts[actOf(at)].touch === "rub") ? pointer.speed : 0);
+  wall.hint += ((mode === "walk" && !done ? 0.26 + (calm ? 0 : 0.07 * Math.sin(clock * 2)) + 0.3 * Math.min(1, prog) : 0) - wall.hint) * e(1.8);
   if (wall.title.on < 1 && wall.title.on > 0) wall.title.on = Math.max(0, wall.title.on - dt * 1.15);
   const n = walk.stops.length; for (let i = 0; i < n; i++) {
     if (!(mode === "walk" && i === at && !done)) show[i] += clamp(reveal[i] - show[i], -dt * 1.6, dt * (mode === "dark" ? 2.4 : 1.25)); flash[i] = Math.max(0, flash[i] - dt * 0.75); const near = mode === "dark" && i === at - 1 ? Math.max(0.55, want[i]) : mode === "walk" ? want[i] * 0.42 : want[i]; if (!(mode === "walk" && i === at && !done)) glow[i] += (near - glow[i]) * e(mode === "time" ? 9 : 3.4);
