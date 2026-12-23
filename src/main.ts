@@ -57,7 +57,10 @@ function frame(snap = false) {
   if (mode === "open") { const s = Math.min(1.36, z * A * 0.9); wall.title.size = s; Object.assign(target, { x: 0, y: tall ? 0.05 * z : 0.02, z }); }
   else if (mode === "walk") Object.assign(target, { x: c.x, y: c.y + z * (tall ? 0.12 : 0.115), z });
   else if (mode === "dark") { const p = cells[at - 1] ?? c, q = tall ? 1.12 : 1.16; Object.assign(target, { x: c.x + (p.x - c.x) * (tall ? 0.1 : 0.2), y: c.y + (p.y - c.y) * (tall ? 0.08 : 0.06) + z * q * (tall ? 0.07 : 0.08), z: z * q }); }
-  else { const b = bounds(cells), pad = mode === "time" ? 0.30 : 0.2, free = 1 - pad; const zz = Math.max((b.h + 0.5) / free, (b.w + 0.3) / A); Object.assign(target, { x: b.x, y: b.y + zz * pad * 0.42, z: zz }); }
+  else {      // the whole wall, kept clear of the words and buttons under it
+    const all = mode === "time" || mode === "end" || upto >= cells.length, b = bounds(all ? cells : cells.slice(0, Math.max(9, upto + 1))), under = (mode === "time" ? 278 : 206) + (W < 760 ? 62 : 0), pad = clamp(under / H, 0.12, 0.6), zz = Math.max((b.h + 0.35) / (1 - pad), (b.w + 0.3) / A);
+    Object.assign(target, { x: b.x, y: b.y + (zz * pad) / 2, z: zz });
+  }
   if (snap) { Object.assign(wall.cam, target); vel.x = vel.y = vel.z = 0; }
 }
 const toWorld = (sx: number, sy: number) => ({ x: wall.cam.x + ((sx - W / 2) / H) * wall.cam.z, y: wall.cam.y + ((sy - H / 2) / H) * wall.cam.z });
@@ -121,7 +124,7 @@ function next() {
 }
 function dark(q: number[], then: () => void) { queue = q; pos = 0; after = then; firsts = []; snd.out_(); view.pow = Math.min(view.pow, 0.5); for (const i of q) { want[i] = 0; carve(i); } ask(); }
 function ask() {
-  at = queue[pos]; tries = 0; done = false; setMode("dark"); wall.active = -1; reveal[at] = 0; const prev = at - 1, c = cells[at];
+  at = queue[pos]; tries = 0; done = false; setMode("dark"); document.body.classList.remove("placed"); wall.active = -1; reveal[at] = 0; const prev = at - 1, c = cells[at];
   const own = walk.stops[at].carve; if (own) tell({ title: "What's missing?", line: walk.stops[at].line.replace(own, "_____") }); else tell({ title: at === 0 ? "What came first?" : "What came next?", when: at === 0 ? "" : `After: ${walk.stops[prev].title}` });
   const near = Array.from({ length: Math.min(upto, asks()) }, (_, i) => i).filter((i) => i !== at && i !== prev), r = rng((Date.now() ^ (at * 7919)) >>> 0), pick: number[] = [at];
   near.sort((a, b) => Math.abs(a - at) + 5 * r() - Math.abs(b - at) - 5 * r()); pick.push(...near.slice(0, 2)); pick.sort(() => r() - 0.5); pick.forEach(carve);
@@ -133,7 +136,7 @@ function offer(s: Stone) {
   if (mode !== "dark" || done || busy > 0) return; const c = cells[at]; s.held = false; hint();
   if (s.id === at) {
     done = true; s.home = { x: c.x, y: c.y, t: 0 }; stones.all.forEach((q) => { if (q !== s) q.gone = 0.001; }); $("#keys").innerHTML = ""; const ok = tries === 0; firsts.push(ok); mem.answer(walk.stops[at].id, ok); save();
-    setTimeout(() => { if (mode !== "dark") return; snd.settle(); snd.bloom(at); if (navigator.vibrate) navigator.vibrate(ok ? 25 : 12); reveal[at] = 1; flash[at] = 1.2; want[at] = ok ? 1 : 0.35; wall.niche.on = 0; s.gone = 0.001; wall.speck(c.x, c.y, calm ? 10 : 90, { spread: 0.3, speed: 0.5, hot: ok, life: 1.1 }); tell(walk.stops[at]); }, calm ? 60 : 330);
+    setTimeout(() => { if (mode !== "dark") return; snd.settle(); snd.bloom(at); if (navigator.vibrate) navigator.vibrate(ok ? 25 : 12); reveal[at] = 1; flash[at] = 1.2; want[at] = ok ? 1 : 0.35; wall.niche.on = 0; document.body.classList.add("placed"); s.gone = 0.001; wall.speck(c.x, c.y, calm ? 10 : 90, { spread: 0.3, speed: 0.5, hot: ok, life: 1.1 }); tell(walk.stops[at]); }, calm ? 60 : 330);
     setTimeout(() => { if (mode !== "dark") return; if (++pos < queue.length) ask(); else after(); }, 1750);
   } else { tries++; const dx = s.x - c.x, dy = s.y - c.y, d = Math.hypot(dx, dy) || 1; s.vx = (dx / d) * 1.5 + (Math.random() - 0.5); s.vy = Math.abs(dy / d) * 0.8 + 0.7; s.spin = 9 * (Math.random() - 0.5); s.lift = 0.2; snd.knock(1); wall.speck((s.x + c.x) / 2, (s.y + c.y) / 2, 26, { speed: 0.5 }); if (navigator.vibrate) navigator.vibrate([10, 40, 10]); if (tries > 1) stones.all.forEach((q) => { q.glow = q.id === at ? 0.8 : q.glow; }); }
 }
@@ -174,11 +177,11 @@ addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop"
 $("#proof").textContent = proof; for (const [id, list] of [["#sources", sources], ["#limits", limits]] as const) list.forEach((x) => { const li = document.createElement("li"); if (Array.isArray(x)) { const a = document.createElement("a"); a.href = x[1]; a.textContent = x[0]; a.rel = "noopener"; a.target = "_blank"; li.append(a); } else li.textContent = x as string; $(id).append(li); });
 
 // ---------- hands ----------
-const cv = $<HTMLCanvasElement>("#wall"); let gripped: Stone | undefined, press = { x: 0, y: 0, t: 0 }, trail: { x: number; y: number; t: number }[] = [];
+const cv = $<HTMLCanvasElement>("#wall"); let gripped: Stone | undefined, press = { x: 0, y: 0, t: 0, done: false }, trail: { x: number; y: number; t: number }[] = [];
 function over() { const p = toWorld(pointer.sx, pointer.sy), i = cells.findIndex((c) => Math.abs(c.x - p.x) < 0.48 && Math.abs(c.y - p.y) < 0.48); return i; }
 function moveTo(e: PointerEvent) { pointer.sx = e.clientX; pointer.sy = e.clientY; pointer.touch = e.pointerType !== "mouse"; pointer.seen = true; pointer.last = performance.now(); const p = toWorld(e.clientX, e.clientY); pointer.x = p.x; pointer.y = p.y; }
 cv.addEventListener("pointerdown", (e) => {
-  snd.wake(); cv.setPointerCapture(e.pointerId); moveTo(e); pointer.down = true; press = { x: e.clientX, y: e.clientY, t: performance.now() }; trail = [];
+  snd.wake(); cv.setPointerCapture(e.pointerId); moveTo(e); pointer.down = true; press = { x: e.clientX, y: e.clientY, t: performance.now(), done }; trail = [];
   if (mode === "dark" && !done) { gripped = stones.at(pointer.x, pointer.y); if (gripped) { gripped.held = true; stones.hand = { x: pointer.x, y: pointer.y }; name(gripped.id); snd.knock(0.25); } } else if (mode === "walk") strike(pointer.x, pointer.y);
 });
 let lastP = { x: 0, y: 0 };
@@ -191,7 +194,7 @@ cv.addEventListener("pointermove", (e) => {
 function release() {
   pointer.down = false; const quick = performance.now() - press.t < 260 && Math.hypot(pointer.sx - press.x, pointer.sy - press.y) < 9;
   if (gripped) { const s = gripped; gripped = undefined; s.held = false; hint(); const c = cells[at], d = Math.hypot(s.x - c.x, s.y - c.y); if (quick) toss(s); else if (d < 0.32) offer(s); else if (trail.length > 1) { const a = trail[0], b = trail[trail.length - 1], dt = Math.max(0.016, (b.t - a.t) / 1000); s.vx = clamp((b.x - a.x) / dt, -5, 5); s.vy = clamp((b.y - a.y) / dt, -5, 5); } }
-  else if (quick && mode === "walk" && done) next(); else if (quick && mode === "wall") { const i = over(); if (i >= 0) { if (i <= upto) visit(i); else if (walk.stops[i]) { flash[i] = 0.4; snd.knock(0.4); } } }
+  else if (quick && mode === "walk" && done && press.done) next(); else if (quick && mode === "wall") { const i = over(); if (i >= 0) { if (i <= upto) visit(i); else if (walk.stops[i]) { flash[i] = 0.4; snd.knock(0.4); } } }
 }
 cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", () => { pointer.down = false; if (gripped) { gripped.held = false; gripped = undefined; } });
 go.addEventListener("click", () => { snd.wake(); next(); }); $("#see").addEventListener("click", () => { snd.wake(); snd.knock(0.4); if (mode === "wall") visit(Math.min(at, upto, walk.stops.length - 1)); else overview(); });
@@ -205,8 +208,9 @@ addEventListener("keydown", (e) => {
 stones.onKnock = (f, x, y) => { snd.knock(f); if (f > 0.3) wall.speck(x, y + 0.1, Math.min(14, Math.round(f * 12)), { speed: 0.25 }); };
 addEventListener("resize", () => frame()); document.addEventListener("visibilitychange", () => { last = performance.now(); });
 
+
 // ---------- one tick ----------
-let last = performance.now(), clock = 0, ready = 0, lazy = 0; const light: P & number[] = [1, 0.72, 0.42] as never;
+let last = performance.now(), clock = 0, ready = 0; const light: P & number[] = [1, 0.72, 0.42] as never;
 function tick(dt: number) {
   clock += dt; busy = Math.max(0, busy - dt); const e = (k: number) => 1 - Math.exp(-k * dt);
   // camera: a heavy thing on a spring
@@ -234,7 +238,7 @@ function tick(dt: number) {
   for (const b of $("#keys").children as unknown as HTMLElement[]) { const s = stones.all.find((q) => q.id === +b.dataset.i!); if (s) { const p = toScreen(s.x, s.y), d = (s.r * 2 * H) / z; b.style.cssText = `left:${p.x}px;top:${p.y}px;width:${d}px;height:${d}px`; } }
   if (!calm && Math.random() < dt * 16) wall.speck(wall.lamp.x, wall.lamp.y, 1, { spread: 0.36 * z, speed: 0.03, still: true, size: 0.0032 * z, life: 5 });
   if (mode === "time") { const w = slider.clientWidth, x = (+slider.value / 1000) * w; if (calm) moonX = x; else { moonV += (190 * (x - moonX) - 17 * moonV) * dt; moonX += moonV * dt; } $(".moon").style.transform = `translateX(${moonX}px) rotate(${moonX / 27}rad)`; }
-  if (ready < n) { for (let k = 0; k < (clock > 0.6 ? 1 : 0) && ready < n; k++) carve(ready++); } else if (ready !== n) ready = n; void lazy;
+  if (ready < n) { for (let k = 0; k < (clock > 0.6 ? 1 : 0) && ready < n; k++) carve(ready++); } else if (ready !== n) ready = n;
 }
 function loop(now: number) {
   const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw)); tick(dt); wall.draw(dt);
