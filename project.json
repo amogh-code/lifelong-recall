@@ -1,31 +1,107 @@
 {
   "title": "Lifelong Recall",
   "words": "Remember everything",
-  "what": ["A dark rock wall that holds 13.8 billion years, and you light it up by remembering. It is for anyone who wants the whole story of the universe, life and people in their head after one sitting. Every few carvings the lamp goes out and you rebuild them from memory."],
-  "pictures": [
-    { "src": "shots/open.jpg", "say": "Rub to begin" },
-    { "src": "shots/hand.jpg", "say": "Strike, and a carving wakes" },
-    { "src": "shots/dark.jpg", "say": "Find the right stone" },
-    { "src": "shots/wall.jpg", "say": "All 49 carvings" },
-    { "src": "shots/time.jpg", "say": "Drag time and forget" }
+  "what": [
+    "A dark rock wall that holds 13.8 billion years, and you light it up by remembering. It is for anyone who wants the whole story of the universe, life and people in their head after one sitting. Every few carvings the lamp goes out and you rebuild them from memory."
   ],
-  "use": ["Rub the wall until a carving wakes. Later ones want a strike, or a long press.", "When the lamp goes out, drop the right stone into the hole.", "Drag time and watch what you would forget.", "Paste your own text and carve that instead."],
-  "built": ["Each carving is a drawing made of strokes, cut into a depth map that a lamp lights in real time. The rock, the shadows, the dust and the sounds are all made in the browser, with no photos or recordings.", "The memory engine keeps a spread of possibilities for every fact: what kind of memory you have, how hard the fact is, how long it will last. Each answer reshapes that spread. The hard part was making it learn about a person from a handful of answers.", "Your own text is read by counting words and applying rules, on your device. Nothing you paste leaves it."],
+  "pictures": [
+    {
+      "src": "shots/open.jpg",
+      "say": "Rub to begin"
+    },
+    {
+      "src": "shots/hand.jpg",
+      "say": "Strike, and a carving wakes"
+    },
+    {
+      "src": "shots/dark.jpg",
+      "say": "Find the right stone"
+    },
+    {
+      "src": "shots/wall.jpg",
+      "say": "All 49 carvings"
+    },
+    {
+      "src": "shots/time.jpg",
+      "say": "Drag time and forget"
+    }
+  ],
+  "use": [
+    "Press Start, then rub the wall until a carving wakes. Later ones want a strike, or a long press.",
+    "When the lamp goes out, drop the right stone into the hole.",
+    "Drag time and watch what you would forget.",
+    "Paste your own text and carve that instead."
+  ],
+  "built": [
+    "Each carving is a drawing made of strokes, cut into a depth map that a lamp lights in real time. The rock, the shadows, the dust and the sounds are all made in the browser, with no photos or recordings.",
+    "The memory engine keeps a spread of possibilities for every fact: what kind of memory you have, how hard the fact is, how long it will last. Each answer reshapes that spread. The hard part was making it learn about a person from a handful of answers.",
+    "Your own text is read by counting words and applying rules, on your device. Nothing you paste leaves it."
+  ],
   "stack": [
-    { "name": "TypeScript", "why": "everything on the page" },
-    { "name": "WebGL 2", "why": "rock, lamp, stones and dust" },
-    { "name": "Web Audio", "why": "makes every sound" },
-    { "name": "PyTorch", "why": "fitted the memory model, not used on the page" },
-    { "name": "Vite", "why": "builds the site" }
+    {
+      "name": "TypeScript",
+      "why": "everything on the page"
+    },
+    {
+      "name": "WebGL 2",
+      "why": "rock, lamp, stones and dust"
+    },
+    {
+      "name": "Web Audio",
+      "why": "makes every sound"
+    },
+    {
+      "name": "PyTorch",
+      "why": "fitted the memory model, not used on the page"
+    },
+    {
+      "name": "Vite",
+      "why": "builds the site"
+    }
   ],
   "research": [
-    { "text": "People who linked word lists into a story later recalled far more of them. So the wall is one chain, each carving leading to the next.", "source": "Bower and Clark, Narrative stories as mediators for serial learning, 1969", "url": "https://link.springer.com/article/10.3758/BF03332778" },
-    { "text": "Being tested beat rereading when people were checked days later. So the lamp goes out and you rebuild.", "source": "Roediger and Karpicke, Test-enhanced learning, 2006", "url": "https://pubmed.ncbi.nlm.nih.gov/16507066/" },
-    { "text": "Published memory fits from 9,291 people's flashcards. The engine was fitted on histories simulated from them.", "source": "Open Spaced Repetition, srs-benchmark", "url": "https://github.com/open-spaced-repetition/srs-benchmark" },
-    { "text": "Used only to test the engine on real answers. On 137,417 reviews it made smaller errors than three published models at their default settings.", "source": "MaiMemo, algorithm experiment data", "url": "https://huggingface.co/datasets/Maimemo/maimemo-algorithm-experiment-01" },
-    { "text": "A second real test, on 166,196 reviews, which it did not win.", "source": "Settles and Meeder, A trainable spaced repetition model for language learning, 2016", "url": "https://github.com/duolingo/halflife-regression" },
-    { "text": "The oldest dated hand on a cave wall is at least 67,800 years old.", "source": "Nature Asia press release", "url": "https://www.natureasia.com/en/info/press-releases/detail/9213" }
+    {
+      "text": "People who linked word lists into a story later recalled far more of them. So the wall is one chain, each carving leading to the next.",
+      "source": "Bower and Clark, Narrative stories as mediators for serial learning, 1969",
+      "url": "https://link.springer.com/article/10.3758/BF03332778"
+    },
+    {
+      "text": "A week later, people who tried to say a passage back kept 56% of it, and people who reread it kept 42%. So the lamp goes out and you rebuild.",
+      "source": "Roediger and Karpicke, Test-enhanced learning, 2006",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16507066/"
+    },
+    {
+      "text": "Published memory fits from 9,291 people's flashcards. The engine was fitted on histories simulated from them.",
+      "source": "Open Spaced Repetition, srs-benchmark",
+      "url": "https://github.com/open-spaced-repetition/srs-benchmark"
+    },
+    {
+      "text": "Used only to test the engine on real answers. On 137,417 reviews it made smaller errors than three published models at their default settings.",
+      "source": "MaiMemo, algorithm experiment data",
+      "url": "https://huggingface.co/datasets/Maimemo/maimemo-algorithm-experiment-01"
+    },
+    {
+      "text": "A second real test, on 166,196 reviews, which it did not win.",
+      "source": "Settles and Meeder, A trainable spaced repetition model for language learning, 2016",
+      "url": "https://github.com/duolingo/halflife-regression"
+    },
+    {
+      "text": "The oldest dated hand on a cave wall is at least 67,800 years old.",
+      "source": "Nature Asia press release",
+      "url": "https://www.natureasia.com/en/info/press-releases/detail/9213"
+    }
   ],
-  "limits": ["On the Duolingo data, one published model and a plain running average both predicted better than this engine.", "It has not been tested on people who walked this wall, so the forgetting you see is a forecast.", "Reading your own text works best in English and sometimes picks a dull word.", "Many of the dates are best estimates that scientists still argue over."],
-  "know": ["The calcium in your bones was cooked inside a star.", "The oldest hand painted on a cave wall is at least 67,800 years old.", "Pulling something out of your own head keeps it longer than looking at it again."]
+  "limits": [
+    "On the Duolingo data, one published model and a plain running average both predicted better than this engine.",
+    "It has not been tested on people who walked this wall, so the forgetting you see is a forecast.",
+    "Reading your own text works best in English and sometimes picks a dull word.",
+    "Many of the dates are best estimates that scientists still argue over.",
+    "Tried in Chrome only so far, at laptop and phone sizes, not on an actual phone."
+  ],
+  "know": [
+    "The calcium in your bones was cooked inside a star.",
+    "The oldest hand painted on a cave wall is at least 67,800 years old.",
+    "Pulling something out of your own head keeps it longer than looking at it again."
+  ],
+  "play": "play.html"
 }

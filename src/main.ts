@@ -6,23 +6,26 @@ import * as snd from "./sound";
 import { sample } from "./walks/sample";
 import { everything } from "./walks/everything";
 import type { Stop, Walk } from "./walks/types";
-import { limits, proof, sources } from "./words";
 import { draw } from "./world/glyphs";
 import { cut, Pen, rng, type P } from "./world/pen";
-import { bounds, REACH, spiral, type V } from "./world/spiral";
+import { bounds, spiral, type V } from "./world/spiral";
 import { Stones, type Room, type Stone } from "./world/stones";
+import { trailMap } from "./world/trail";
 import { Wall } from "./world/wall";
 
 declare global { interface Window { Amogh?: { tuck(on?: boolean): void }; wall?: unknown } }
-type Mode = "open" | "walk" | "dark" | "wall" | "time" | "end" | "own" | "behind";
+type Mode = "open" | "walk" | "dark" | "wall" | "time" | "end" | "own";
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, KEY = "lifelong-recall.1", MASK = 96;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+function trouble(title: string, line: string) { document.body.dataset.mode = "trouble"; $("#trouble h2").textContent = title; $("#trouble p").textContent = line; }
+$("#again").addEventListener("click", () => location.reload());
+
 // ---------- the wall ----------
 let wall: Wall;
 try { wall = new Wall($<HTMLCanvasElement>("#wall"), Math.min(screen.width, screen.height) < 700 ? 384 : 512); }
-catch (e) { document.body.innerHTML = '<p style="padding:20vh 8vw;font-size:1.4em">This wall needs WebGL 2 to light it. Try a newer browser, or turn on graphics acceleration.</p>'; throw e; }
+catch (e) { trouble("This wall can't light up here.", "It needs WebGL 2. Try a newer browser, or turn on graphics acceleration."); throw e; }
 const model = new Model(fit as Fit), stones = new Stones(); stones.calm = calm;
 
 let walk: Walk = everything, cells: V[] = [], mem = new Memory(model), mode: Mode = "open", at = 0, upto = 0;       // upto: how many carvings are awake
@@ -41,10 +44,7 @@ function carve(i: number) { if (weights[i]) return; const s = walk.stops[i]; cut
 function hang(w: Walk, from = 0) {
   walk = w; cells = spiral(w.stops.length); weights.length = 0; wall.setCells(cells); mem = new Memory(model); upto = from; seenAct = -1;
   reveal = new Float32Array(49); glow = new Float32Array(49); flash = new Float32Array(49); want = new Float32Array(49); show = new Float32Array(49); for (let i = 0; i < from; i++) reveal[i] = show[i] = 1;
-  // the trail: three pecked marks in every gap between neighbours
-  const c = document.createElement("canvas"), S = (c.width = c.height = 2048), k = S / (REACH * 2 + 1), g = c.getContext("2d")!; g.fillStyle = "#000"; g.fillRect(0, 0, S, S); g.globalCompositeOperation = "lighten";
-  for (let i = 1; i < cells.length; i++) { const a = cells[i - 1], b = cells[i], G = Math.round((255 * i) / 49); for (const t of [0.43, 0.5, 0.57]) { const x = (mix(a.x, b.x, t) + REACH + 0.5) * k, y = (mix(a.y, b.y, t) + REACH + 0.5) * k; for (const [r, v] of [[9, 0], [5, 60], [4, 150], [3, 255]]) { g.fillStyle = v ? `rgb(${v},0,0)` : `rgb(0,${G},0)`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } } }
-  wall.setPath(c);
+  wall.setPath(trailMap(cells));
 }
 
 function openTitle() {
@@ -58,7 +58,7 @@ function frame(snap = false) {
   else if (mode === "walk") Object.assign(target, { x: c.x, y: c.y + z * (tall ? 0.12 : 0.115), z });
   else if (mode === "dark") { const p = cells[at - 1] ?? c, q = tall ? 1.12 : 1.16; Object.assign(target, { x: c.x + (p.x - c.x) * (tall ? 0.1 : 0.2), y: c.y + (p.y - c.y) * (tall ? 0.08 : 0.06) + z * q * (tall ? 0.07 : 0.08), z: z * q }); }
   else {      // the whole wall, kept clear of the words and buttons under it
-    const all = mode === "time" || mode === "end" || upto >= cells.length, b = bounds(all ? cells : cells.slice(0, Math.max(9, upto + 1))), under = (mode === "time" ? 278 : 206) + (W < 760 ? 62 : 0), pad = clamp(under / H, 0.12, 0.6), zz = Math.max((b.h + 0.35) / (1 - pad), (b.w + 0.3) / A);
+    const all = mode === "time" || mode === "end" || upto >= cells.length, b = bounds(all ? cells : cells.slice(0, Math.max(9, upto + 1))), under = (mode === "time" ? 278 : 206) + (!fine && W < 760 ? 150 : W < 760 ? 62 : 0), pad = clamp(under / H, 0.12, 0.6), zz = Math.max((b.h + 0.35) / (1 - pad), (b.w + 0.3) / A);
     Object.assign(target, { x: b.x, y: b.y + (zz * pad) / 2, z: zz });
   }
   if (snap) { Object.assign(wall.cam, target); vel.x = vel.y = vel.z = 0; }
@@ -70,20 +70,21 @@ function room(): Room { const { x, y, z } = target, a = W / H, w = Math.min(z * 
 // ---------- words ----------
 const say = $("#say"), verb = $("#verb"), go = $<HTMLButtonElement>("#go");
 function tell(s?: { when?: string; title?: string; line?: string }) { say.classList.toggle("up", !!s); if (s) { $("#say .when").textContent = s.when ?? ""; $("#say h2").textContent = s.title ?? ""; $("#say .line").textContent = s.line ?? ""; } }
-const hint = (t = "") => { if (t) verb.textContent = t; verb.classList.toggle("up", !!t); };
+const hint = (t = "", key = "") => { if (t) { verb.textContent = t; if (key) { const k = document.createElement("small"); k.textContent = key; verb.append(k); } } verb.classList.toggle("up", !!t); };
 const lead = (on: boolean) => go.classList.toggle("up", on);
 function setMode(m: Mode) { mode = m; document.body.dataset.mode = m; window.Amogh?.tuck(m === "walk" || m === "dark"); if (m !== "dark") { stones.all = []; $("#keys").innerHTML = ""; wall.niche.on = 0; } lead(false); hint(); tell(); frame(); doors(); }
 
 // ---------- saving, on this device only ----------
 function save() { if (walk !== everything) return; try { localStorage.setItem(KEY, JSON.stringify({ upto, answers: mem.answers })); } catch { /* storage is off */ } }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (!s) return; upto = clamp(s.upto | 0, 0, 49); for (const a of s.answers ?? []) if (walk.stops.some((x) => x.id === a.id)) mem.answer(a.id, !!a.ok, +a.at); for (let i = 0; i < upto; i++) reveal[i] = show[i] = 1; } catch { /* old or broken save */ } }
+const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const kept = (now = Date.now()) => walk.stops.map((s, i) => (i < asks() ? mem.chance(s.id, now) : 0));
 
 // ---------- waking a carving ----------
 function visit(i: number) {
   at = i; wall.title.on = 0; done = i < upto; prog = 0; mask.fill(0); wall.setMask(mask, MASK); wall.active = i; carve(i); setMode("walk"); const a = actOf(i), s = walk.stops[i];
   if (a !== seenAct && walk.acts[a].name) { seenAct = a; const el = $("#act"); if (!done) { el.textContent = walk.acts[a].name; el.classList.add("up"); setTimeout(() => el.classList.remove("up"), 1500); } }
-  if (done) { reveal[i] = show[i] = 1; tell(s); lead(true); } else { reveal[i] = show[i] = 0; const v = walk.acts[a].touch; hint(v === "rub" ? "Rub" : v === "strike" ? "Strike the rock" : "Press and hold"); }
+  if (done) { reveal[i] = show[i] = 1; tell(s); lead(true); } else { reveal[i] = show[i] = 0; const v = walk.acts[a].touch; hint(v === "rub" ? "Rub" : v === "strike" ? (fine ? "Strike the rock" : "Tap to strike") : "Press and hold", fine && i < 2 ? "or press Space" : ""); }
 }
 function brush(x: number, y: number, r: number, power: number) {
   const box = mode === "open" ? { x: wall.title.x, y: wall.title.y, s: wall.title.size } : { x: cells[at].x, y: cells[at].y, s: 0.82 }, u = (x - box.x) / box.s + 0.5, v = (y - box.y) / box.s + 0.5, R = r / box.s, w = mode === "open" ? titleW : weights[at]!; let gain = 0;
@@ -130,7 +131,7 @@ function ask() {
   near.sort((a, b) => Math.abs(a - at) + 5 * r() - Math.abs(b - at) - 5 * r()); pick.push(...near.slice(0, 2)); pick.sort(() => r() - 0.5); pick.forEach(carve);
   busy = calm ? 0.05 : 0.45; Object.assign(wall.niche, { x: c.x, y: c.y }); const R = room(); stones.drop(pick, R, Math.min(0.17, (R.right - R.left) / 7)); keys(pick);
 }
-function keys(pick: number[]) { $("#keys").innerHTML = ""; pick.forEach((i) => { const b = document.createElement("button"); b.textContent = walk.stops[i].title; b.dataset.i = String(i); b.addEventListener("click", () => { const s = stones.all.find((q) => q.id === i); if (s) offer(s); }); b.addEventListener("focus", () => name(i)); $("#keys").append(b); }); }
+function keys(pick: number[]) { $("#keys").innerHTML = ""; pick.forEach((i, n) => { const b = document.createElement("button"); b.dataset.n = String(n + 1); b.textContent = walk.stops[i].title; b.dataset.i = String(i); b.addEventListener("click", () => { const s = stones.all.find((q) => q.id === i); if (s) offer(s); }); b.addEventListener("focus", () => name(i)); $("#keys").append(b); }); }
 const name = (i: number) => hint(walk.stops[i].title);
 function offer(s: Stone) {
   if (mode !== "dark" || done || busy > 0) return; const c = cells[at]; s.held = false; hint();
@@ -144,13 +145,13 @@ function offer(s: Stone) {
 function toss(s: Stone) { const c = cells[at]; s.held = true; stones.hand = { x: c.x, y: c.y }; setTimeout(() => { if (mode === "dark" && !done) offer(s); }, calm ? 30 : 360); }
 
 // ---------- the whole wall ----------
-function overview() { setMode("wall"); wall.active = -1; for (let i = 0; i < upto; i++) reveal[i] = 1; const k = kept(); k.forEach((p, i) => { want[i] = mem.facts.has(walk.stops[i].id) ? 0.12 + 0.88 * p ** 2 : 0; }); say.classList.remove("up"); }
+function overview() { setMode("wall"); wall.active = -1; for (let i = 0; i < upto; i++) reveal[i] = 1; const k = kept(); k.forEach((p, i) => { want[i] = mem.facts.has(walk.stops[i].id) ? 0.12 + 0.88 * p ** 2 : 0; }); if (!upto) tell({ title: "Nothing is awake yet.", when: "Press Start, and rub." }); }
 function finish() { overview(); setMode("end"); snd.bloom(4); setTimeout(() => snd.bloom(7), 350); setTimeout(() => snd.bloom(9), 700); }
 function doors() {
   const d = $("#doors"); d.innerHTML = ""; const add = (t: string, f: () => void, main = false) => { const b = document.createElement("button"); b.className = "slab" + (main ? " main" : ""); b.textContent = t; b.addEventListener("click", () => { snd.wake(); snd.knock(0.6); f(); }); d.append(b); };
   if (mode === "wall" || mode === "end") {
     const n = walk.stops.length; if (upto < n) add(upto ? "Walk on" : "Start", () => visit(upto), true); else add("All of it, in the dark", () => dark(Array.from({ length: asks() }, (_, i) => i), finish), true);
-    add("Drag time", timeIn, false); add("Carve your own", () => setMode("own")); if (walk !== everything) add("Back to everything", () => { hang(everything); load(); at = 0; overview(); }); if (mode === "end") add("The wall", overview); add("Behind the wall", () => setMode("behind"));
+    add("Drag time", timeIn, false); add("Carve your own", () => setMode("own")); if (walk !== everything) add("Back to everything", () => { hang(everything); load(); at = 0; overview(); }); if (mode === "end") add("The wall", overview); add("How it works", () => { location.href = "how.html"; });
   } else if (mode === "time") add("Back to the wall", overview);
 }
 
@@ -170,11 +171,11 @@ $("#fire").addEventListener("click", () => { snd.wake(); if (day < 0.02) { slide
 // ---------- your own words ----------
 const box = $<HTMLTextAreaElement>("#text"), oops = $(".oops");
 $("#own").addEventListener("submit", (e) => { e.preventDefault(); snd.wake(); const stops: Stop[] = read(box.value); if (stops.length < 4) { oops.textContent = "That's too short to carve. Try a few more sentences."; return; } oops.textContent = ""; hang({ id: "own", title: "Yours", stops, acts: [{ name: "", from: 0, light: [1, 0.72, 0.42], touch: "rub" }] }); snd.settle(); frame(); visit(0); });
-$("#sample").addEventListener("click", () => { box.value = sample; oops.textContent = ""; }); $("#shut").addEventListener("click", () => overview()); $("#back").addEventListener("click", () => overview());
-const take = async (f?: File) => { if (!f) return; if (f.size > 3e6) { oops.textContent = "That file is too big. Up to 3 MB of plain text works."; return; } box.value = await f.text(); oops.textContent = ""; };
+const fill = () => { $<HTMLButtonElement>("#own .main").disabled = box.value.trim().length < 20; oops.textContent = ""; }; box.addEventListener("input", fill); fill();
+$("#sample").addEventListener("click", () => { box.value = sample; fill(); }); $("#shut").addEventListener("click", () => overview());
+const take = async (f?: File) => { if (!f) return; if (f.size > 3e6) { oops.textContent = "That file is too big. Up to 3 MB of plain text works."; return; } try { box.value = await f.text(); } catch { oops.textContent = "That file could not be read."; return; } fill(); if (box.value.includes("\u0000")) { box.value = ""; fill(); oops.textContent = "That isn't plain text. Try a .txt, .md or subtitle file."; } };
 $("#open").addEventListener("click", () => $("#file").click()); $<HTMLInputElement>("#file").addEventListener("change", (e) => void take((e.target as HTMLInputElement).files?.[0]));
 addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => { e.preventDefault(); if (mode !== "open") { setMode("own"); void take(e.dataTransfer?.files[0]); } });
-$("#proof").textContent = proof; for (const [id, list] of [["#sources", sources], ["#limits", limits]] as const) list.forEach((x) => { const li = document.createElement("li"); if (Array.isArray(x)) { const a = document.createElement("a"); a.href = x[1]; a.textContent = x[0]; a.rel = "noopener"; a.target = "_blank"; li.append(a); } else li.textContent = x as string; $(id).append(li); });
 
 // ---------- hands ----------
 const cv = $<HTMLCanvasElement>("#wall"); let gripped: Stone | undefined, press = { x: 0, y: 0, t: 0, done: false }, trail: { x: number; y: number; t: number }[] = [];
@@ -194,6 +195,7 @@ cv.addEventListener("pointermove", (e) => {
 function release() {
   pointer.down = false; const quick = performance.now() - press.t < 260 && Math.hypot(pointer.sx - press.x, pointer.sy - press.y) < 9;
   if (gripped) { const s = gripped; gripped = undefined; s.held = false; hint(); const c = cells[at], d = Math.hypot(s.x - c.x, s.y - c.y); if (quick) toss(s); else if (d < 0.32) offer(s); else if (trail.length > 1) { const a = trail[0], b = trail[trail.length - 1], dt = Math.max(0.016, (b.t - a.t) / 1000); s.vx = clamp((b.x - a.x) / dt, -5, 5); s.vy = clamp((b.y - a.y) / dt, -5, 5); } }
+  else if (mode === "walk" && done && press.done && pointer.touch && Math.abs(pointer.sx - press.x) > 56 && Math.abs(pointer.sx - press.x) > 1.4 * Math.abs(pointer.sy - press.y)) { if (pointer.sx < press.x) next(); else if (at > 0) visit(at - 1); }     // swipe
   else if (quick && mode === "walk" && done && press.done) next(); else if (quick && mode === "wall") { const i = over(); if (i >= 0) { if (i <= upto) visit(i); else if (walk.stops[i]) { flash[i] = 0.4; snd.knock(0.4); } } }
 }
 cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", () => { pointer.down = false; if (gripped) { gripped.held = false; gripped = undefined; } });
@@ -206,17 +208,18 @@ addEventListener("keydown", (e) => {
   else if (e.key === "ArrowLeft" && mode === "walk" && at > 0) visit(at - 1); else if (mode === "dark" && "123".includes(e.key)) { const b = $("#keys").children[+e.key - 1] as HTMLElement | undefined; b?.click(); }
 });
 stones.onKnock = (f, x, y) => { snd.knock(f); if (f > 0.3) wall.speck(x, y + 0.1, Math.min(14, Math.round(f * 12)), { speed: 0.25 }); };
+wall.canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); trouble("The lamp went out.", "Your browser took the graphics back. Everything you woke is saved."); });
 addEventListener("resize", () => frame()); document.addEventListener("visibilitychange", () => { last = performance.now(); });
 
 
 // ---------- one tick ----------
-let last = performance.now(), clock = 0, ready = 0; const light: P & number[] = [1, 0.72, 0.42] as never;
+let last = performance.now(), clock = 0, ready = 0, lazy = 0; const light: P & number[] = [1, 0.72, 0.42] as never;
 function tick(dt: number) {
   clock += dt; busy = Math.max(0, busy - dt); const e = (k: number) => 1 - Math.exp(-k * dt);
   // camera: a heavy thing on a spring
   for (const k of ["x", "y", "z"] as const) { if (calm) { wall.cam[k] += (target[k] - wall.cam[k]) * e(14); continue; } const s = 26, c = 9.4; vel[k] += (s * (target[k] - wall.cam[k]) - c * vel[k]) * dt; wall.cam[k] += vel[k] * dt; }
   // the lamp hangs from your hand
-  const z = wall.cam.z, far = (z / 1.5) ** 2, idle = !pointer.seen || performance.now() - pointer.last > (pointer.touch && !pointer.down ? 900 : 3500), big = mode === "wall" || mode === "time" || mode === "end" || mode === "own" || mode === "behind"; let tx = pointer.x, ty = pointer.y;
+  const z = wall.cam.z, far = (z / 1.5) ** 2, idle = !pointer.seen || performance.now() - pointer.last > (pointer.touch && !pointer.down ? 900 : 3500), big = mode === "wall" || mode === "time" || mode === "end" || mode === "own"; let tx = pointer.x, ty = pointer.y;
   if (pointer.seen) { const p = toWorld(pointer.sx, pointer.sy); tx = p.x; ty = p.y - (pointer.touch ? 0.05 * z : 0); pointer.x = p.x; pointer.y = p.y; }
   if (idle || (pointer.touch && !pointer.down)) { const c = mode === "open" ? { x: 0, y: 0 } : big ? target : cells[at] ?? target, w = calm ? 0 : 1; tx = c.x + z * (0.10 * Math.sin(clock * 0.7) * w - 0.06); ty = c.y + z * (0.055 * Math.sin(clock * 1.13) * w - 0.06); }
   if (mode === "dark" && !done && gripped === undefined && idle) ty += 0.1 * z;
@@ -239,7 +242,7 @@ function tick(dt: number) {
   for (const b of $("#keys").children as unknown as HTMLElement[]) { const s = stones.all.find((q) => q.id === +b.dataset.i!); if (s) { const p = toScreen(s.x, s.y), d = (s.r * 2 * H) / z; b.style.cssText = `left:${p.x}px;top:${p.y}px;width:${d}px;height:${d}px`; } }
   if (!calm && Math.random() < dt * 16) wall.speck(wall.lamp.x, wall.lamp.y, 1, { spread: 0.36 * z, speed: 0.03, still: true, size: 0.0032 * z, life: 5 });
   if (mode === "time") { const w = slider.clientWidth, x = (+slider.value / 1000) * w; if (calm) moonX = x; else { moonV += (190 * (x - moonX) - 17 * moonV) * dt; moonX += moonV * dt; } $(".moon").style.transform = `translateX(${moonX}px) rotate(${moonX / 27}rad)`; }
-  if (ready < n) { for (let k = 0; k < (clock > 0.6 ? 1 : 0) && ready < n; k++) carve(ready++); } else if (ready !== n) ready = n;
+  if (ready < n) { if (clock > 0.6 && ++lazy % 3 === 0) carve(ready++); } else if (ready !== n) ready = n;
 }
 function loop(now: number) {
   const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw)); tick(dt); wall.draw(dt);
@@ -248,6 +251,6 @@ function loop(now: number) {
 }
 
 hang(everything); load(); if (upto) for (const [i, p] of kept().entries()) want[i] = mem.facts.has(walk.stops[i].id) ? p ** 2 : 0; frame(true); wall.lamp.x = -0.3; wall.lamp.y = -0.2;
-const start = () => { openTitle(); setMode("open"); frame(true); requestAnimationFrame((t) => { last = t; loop(t); }); };
+const start = () => { if (location.hash === "#wall") { overview(); frame(true); } else { openTitle(); setMode("open"); frame(true); } document.body.classList.add("lit"); requestAnimationFrame((t) => { last = t; loop(t); }); };
 Promise.race([document.fonts.load('700 40px "Alegreya SC"', "Rub the dark awake."), new Promise((r) => setTimeout(r, 2500))]).then(start, start);
 if (import.meta.env.DEV) window.wall = { tick, wall, visit, dark, overview, finish, timeIn, awake, next, stones, setMode, get mem() { return mem; }, get state() { return { mode, at, upto, done, prog }; }, pointer, set upto(n: number) { upto = n; for (let i = 0; i < n; i++) reveal[i] = show[i] = 1; }, step(s: number) { for (let t = 0; t < s; t += 1 / 60) tick(1 / 60); wall.draw(1 / 60); } };

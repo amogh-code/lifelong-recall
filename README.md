@@ -6,6 +6,8 @@
 
 A dark rock wall holds 13.8 billion years. Rub it and carvings wake. Every few carvings the lamp goes out and you rebuild them from memory, dropping the right stone into the hole. Then drag time and watch what you would forget. You can carve your own text too.
 
+How it works, with sources and limits: https://amogh-code.github.io/lifelong-recall/how.html
+
 Built by Amogh Sai Krishnan. [All my cool projects](https://amogh-code.github.io/)
 
 ## Run it
@@ -25,6 +27,7 @@ npm test
 | Stones with weight | `src/world/stones.ts` |
 | The memory engine | `src/engine/memory.ts` |
 | Reading your own text | `src/engine/reader.ts` |
+| Start page and How it works page | `index.html`, `how.html`, `src/start/` |
 | Fitting and testing the memory engine | `training/memory/` |
 
 There are no photos, recordings, language models or outside services. Your text and progress stay on your device. The only thing the page loads from elsewhere is the shared signature script on my home page.
@@ -49,5 +52,6 @@ So it wins on one set and loses on the other. Full numbers are in `docs/`. Both 
 - Nobody has checked the forecast against people who walked this wall.
 - Many dates are best estimates that scientists still argue over.
 - Reading your own text works best in English.
+- Tried in Chrome only so far, at laptop and phone sizes.
 
 Code: MIT. Typeface: Alegreya, SIL Open Font License.

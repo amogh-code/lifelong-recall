@@ -1,6 +1,7 @@
 /** Every sound is made here, nothing is recorded: grit, stone on stone, sparks, a low hum when a carving wakes. */
 let ac: AudioContext | undefined, out: GainNode, noise: AudioBuffer, rubGain: GainNode, rubBand: BiquadFilterNode, humGain: GainNode, humOsc: OscillatorNode;
-export let on = localStorage.getItem("wall.sound") !== "off";
+/** Off until someone asks for it. */
+export let on = localStorage.getItem("wall.sound") === "on";
 export function toggle() { on = !on; try { localStorage.setItem("wall.sound", on ? "on" : "off"); } catch { /* private window */ } if (ac) out.gain.setTargetAtTime(on ? 0.7 : 0, ac.currentTime, 0.05); if (on) wake(); return on; }
 export function wake() {
   if (ac) { if (ac.state === "suspended") void ac.resume(); return; } if (!on || !("AudioContext" in window)) return;
