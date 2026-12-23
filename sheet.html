@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id="c"></canvas><script type="module">
+import { glyphs, draw } from "/src/world/glyphs.ts"; import { cut } from "/src/world/pen.ts";
+const q=new URLSearchParams(location.search), ids=Object.keys(glyphs).slice(+q.get("a")||0,+q.get("b")||99), n=+q.get("n")||7, S=+q.get("s")||230, c=document.getElementById("c"), g=c.getContext("2d");
+c.width=n*S; c.height=Math.ceil(ids.length/n)*S; const t=document.createElement("canvas");
+ids.forEach((id,i)=>{ cut(draw(id),256,t); const x=(i%n)*S,y=Math.floor(i/n)*S; const o=t.getContext("2d").getImageData(0,0,256,256),d=o.data; for(let k=0;k<d.length;k+=4){const r=d[k],b=d[k+2]; d[k]=40+r*.8+b*.25; d[k+1]=34+r*.62+b*.14; d[k+2]=30+r*.4+b*.05;} t.getContext("2d").putImageData(o,0,0); g.drawImage(t,x,y,S-6,S-6); g.fillStyle="#9cf"; g.font="13px sans-serif"; g.fillText(id,x+6,y+16); }); document.title="ok";
+</script>
