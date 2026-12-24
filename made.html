@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>How it's made. Lifelong Recall</title>
+<meta name="description" content="No photos. A drawing, a depth map and a lamp, all worked out in your browser, and a memory engine tested on real answers." />
+<meta name="theme-color" content="#0b0706" />
+<meta property="og:title" content="No photos. Just a lamp and some maths." />
+<meta property="og:description" content="How the wall is lit, how the forecast works, and what it cost." />
+<meta property="og:image" content="https://amogh-code.github.io/lifelong-recall/card.jpg" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/lifelong-recall/icon.svg" type="image/svg+xml" />
+  <script type="module" crossorigin src="/lifelong-recall/assets/made-BN14eHst.js"></script>
+  <link rel="modulepreload" crossorigin href="/lifelong-recall/assets/wall-DbFD2jcF.js">
+  <link rel="modulepreload" crossorigin href="/lifelong-recall/assets/site-C5AMfy3t.js">
+  <link rel="modulepreload" crossorigin href="/lifelong-recall/assets/memory-DKItpEC-.js">
+  <link rel="stylesheet" crossorigin href="/lifelong-recall/assets/site-DqhAxRAB.css">
+  <link rel="stylesheet" crossorigin href="/lifelong-recall/assets/pages-CXl8Rk9g.css">
+</head>
+<body class="made">
+<nav class="ledge" aria-label="Pages">
+  <a href="./" data-glyph="fire"><span>Home</span></a>
+  <a href="product.html" data-glyph="hand"><span>Product</span></a>
+  <a href="about.html" data-glyph="you"><span>About</span></a>
+  <a href="made.html" data-glyph="tool" aria-current="page"><span><span class="long">How it's made</span><span class="short">Made</span></span></a>
+  <a class="slab main begin" href="play.html">Start</a>
+</nav>
+<main>
+  <section class="cutting" aria-labelledby="none">
+    <h1 id="none">There are no photos on this wall.</h1>
+    <ol class="three"><li><canvas id="s1" role="img" aria-label="The carving as drawn lines"></canvas><p><b>1. Lines,</b> written in code.</p></li><li><canvas id="s2" role="img" aria-label="The same carving as a depth map, brighter where the groove is deeper"></canvas><p><b>2. Depth.</b> Brighter is deeper.</p></li><li><canvas id="s3" role="img" aria-label="The same carving lit by a lamp you can move"></canvas><p><b>3. Light.</b> Move the lamp.</p></li></ol>
+    <div class="pick" role="group" aria-label="Pick a carving"></div>
+    <p class="speed" aria-live="off"></p>
+  </section>
+
+  <section class="parts">
+    <h2>One frame, taken apart</h2>
+    <div class="shot"><picture><source media="(max-width: 899px)" srcset="/lifelong-recall/start/p-walk-p.webp" /><img src="/lifelong-recall/start/p-walk.webp" alt="A frame from the tool" width="1280" height="800" loading="lazy" /></picture><i style="--x:50%;--y:25%;--px:50%;--py:22%">1</i><i style="--x:41%;--y:44%;--px:28%;--py:42%">2</i><i style="--x:80%;--y:30%;--px:86%;--py:12%">3</i><i style="--x:22%;--y:18%;--px:12%;--py:30%">4</i></div>
+    <ol><li><b>Lamp.</b> It hangs from your hand and swings a little.</li><li><b>Groove.</b> Each dot of the picture asks which way the rock tilts there.</li><li><b>Rock.</b> Layered noise, baked once when the page opens.</li><li><b>Dark.</b> Grooves far from the lamp cast longer shadows, then vanish.</li></ol>
+  </section>
+
+  <section class="mind">
+    <h2>The hard part: guessing what you'll forget.</h2>
+    <ol class="loop"><li data-glyph="hand">You place a stone</li><li data-glyph="gravity">The forecast shifts</li><li data-glyph="snow">It finds your weakest carving</li><li data-glyph="fire">That one comes back in the dark</li></ol>
+    <div class="try"><p>For each carving it holds many possible memories at once, from weak to strong. Answer, and watch them move.</p>
+      <canvas id="spread" role="img" aria-label="A spread of possible memories, from weak to strong"></canvas>
+      <p class="odds" aria-live="polite"></p>
+      <div class="pair"><button class="slab" data-do="1">Remembered</button><button class="slab" data-do="0">Forgot</button><button class="slab" data-do="7">Wait a week</button><button class="slab" data-do="reset" disabled>Start over</button></div></div>
+  </section>
+
+  <section class="checks" id="checks">
+    <h2>We tested the forecast twice on real people. It won once.</h2>
+    <div><h3>MaiMemo</h3><p>674 people, 137,417 answers</p><div class="bars" data-set="mm"></div></div>
+    <div><h3>Duolingo</h3><p>3,152 people, 166,196 answers</p><div class="bars" data-set="duo"></div></div>
+    <small>Shorter is better: smaller mistakes (log loss). The published models ran at their default settings. Both tests are about words in a new language, not about this wall.</small>
+  </section>
+
+  <section class="cost">
+    <h2>What we chose, and what it cost</h2>
+    <dl>
+      <div><dt data-glyph="tool">Drawings made of code</dt><dd>All 49 had to be worked out line by line.</dd></div>
+      <div><dt data-glyph="bulb">Real light on every dot</dt><dd>Old phones get a softer picture, and very old browsers get none.</dd></div>
+      <div><dt data-glyph="writing">Your text never leaves your device</dt><dd>It is read by counting words, so it sometimes picks a dull one.</dd></div>
+      <div><dt data-glyph="you">No sign-up</dt><dd>Your wall stays in one browser. A new device starts dark.</dd></div>
+      <div><dt data-glyph="dna">Learned from made-up people, tested on real ones</dt><dd>The real answers come with limits on reuse, so the engine only ever got tested on them.</dd></div>
+    </dl>
+  </section>
+
+  <section id="sources" class="folded">
+    <details><summary>Built with</summary><ul class="src"><li><b>TypeScript</b>Everything on the page. No framework.</li><li><b>WebGL 2</b>Rock, lamp, stones and dust.</li><li><b>Web Audio</b>Makes every sound. No recordings.</li><li><b>PyTorch</b>Fitted the memory engine beforehand. Not used on the page.</li><li><b>Vite</b>Packs the site.</li></ul></details>
+    <details id="where"><summary>Sources and data</summary><ul class="src">
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger and Karpicke, 2006</a>A week later, people who said it back kept 56%. People who reread kept 42%.</li>
+      <li><a href="https://link.springer.com/article/10.3758/BF03332778">Bower and Clark, 1969</a>Twelve lists of ten words. Linked into stories, 93% came back. Without, 13%.</li>
+      <li><a href="https://github.com/open-spaced-repetition/srs-benchmark">srs-benchmark</a>Published memory fits from 9,291 people. The engine learned from histories simulated from them.</li>
+      <li><a href="https://huggingface.co/datasets/Maimemo/maimemo-algorithm-experiment-01">MaiMemo data</a>Used for testing only.</li>
+      <li><a href="https://github.com/duolingo/halflife-regression">Settles and Meeder, 2016</a>The Duolingo data, used for testing only.</li>
+      <li><a href="https://www.natureasia.com/en/info/press-releases/detail/9213">Nature Asia</a>The oldest dated hand on a cave wall, at least 67,800 years.</li>
+      <li><a href="https://www.smithsonianmag.com/science-nature/the-earliest-example-of-hominid-fire-171693652/">Smithsonian</a>Fire in Wonderwerk Cave, about a million years ago.</li></ul></details>
+    <p><a href="https://github.com/amogh-code/lifelong-recall">All the code</a></p>
+  </section>
+</main>
+<noscript>The pictures here need JavaScript to light them.</noscript>
+<script src="https://amogh-code.github.io/signature.js" data-ink="light" defer></script>
+</body>
+</html>
