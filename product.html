@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>What you do and what you keep. Lifelong Recall</title>
+<meta name="description" content="Which came first, fire or us? Walk 49 carvings in order, rebuild them in the dark, and keep the whole line." />
+<meta name="theme-color" content="#0b0706" />
+<meta property="og:title" content="Which came first: fire, or us?" />
+<meta property="og:description" content="Walk 49 carvings in order, then rebuild them in the dark." />
+<meta property="og:image" content="https://amogh-code.github.io/lifelong-recall/card.jpg" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
+</head>
+<body class="product">
+<nav class="ledge" aria-label="Pages">
+  <a href="./" data-glyph="fire"><span>Home</span></a>
+  <a href="product.html" data-glyph="hand" aria-current="page"><span>Product</span></a>
+  <a href="about.html" data-glyph="you"><span>About</span></a>
+  <a href="made.html" data-glyph="tool"><span><span class="long">How it's made</span><span class="short">Made</span></span></a>
+  <a class="slab main begin" href="play.html">Start</a>
+</nav>
+<main>
+  <section class="first-of" aria-labelledby="which">
+    <h1 id="which">Which came first?</h1>
+    <div class="two-stones"><button type="button" data-side="0"><canvas></canvas><b></b><span></span></button><button type="button" data-side="1"><canvas></canvas><b></b><span></span></button></div>
+    <p class="verdict" aria-live="polite">Tap the older one.</p>
+    <button type="button" class="slab" id="more" hidden>Next pair</button>
+  </section>
+
+  <section class="acts">
+    <h2>You know the pieces. This is how you get the order.</h2>
+    <ol>
+      <li><picture><source media="(max-width: 899px)" srcset="/start/p-walk-p.webp" /><img src="/start/p-walk.webp" alt="The tool: a lamp lights a carved hand, with its date and one line under it" width="1280" height="800" loading="lazy" /></picture><p><b>Wake one.</b> Rub, strike or hold. Each carving leads to the next.</p></li>
+      <li><picture><source media="(max-width: 899px)" srcset="/start/p-dark-p.webp" /><img src="/start/p-dark.webp" alt="The tool: the lamp is out, three stones lie under an empty hole" width="1280" height="800" loading="lazy" /></picture><p><b>Lose the lamp.</b> Drop the right stone in the hole, from memory.</p></li>
+      <li><picture><source media="(max-width: 899px)" srcset="/start/p-time-p.webp" /><img src="/start/p-time.webp" alt="The tool: a moon slides along a line and some carvings have gone dark" width="1280" height="800" loading="lazy" /></picture><p><b>Drag time.</b> See which ones would go dark, and when.</p></li>
+    </ol>
+  </section>
+
+  <section class="line" aria-labelledby="keep">
+    <h2 id="keep">What you leave with: one line, 49 moments.</h2>
+    <canvas id="along" role="img" aria-label="A lamp travels along the wall from carving to carving"></canvas>
+    <div class="under"><p class="moment"><b></b><span></span></p><label class="slide"><span class="quiet">Move along the wall</span><input type="range" min="0" max="48" step="0.01" value="25" /></label></div>
+  </section>
+
+  <section class="inside">
+    <h2>Go straight in</h2>
+    <div class="places">
+      <a href="play.html"><picture><source media="(max-width: 899px)" srcset="/start/p-open-p.webp" /><img src="/start/p-open.webp" alt="The first screen of the tool" width="1280" height="800" loading="lazy" /></picture><b>From the beginning</b></a>
+      <a href="play.html#wall"><picture><source media="(max-width: 899px)" srcset="/start/p-wall-p.webp" /><img src="/start/p-wall.webp" alt="The whole wall" width="1280" height="800" loading="lazy" /></picture><b>The whole wall</b></a>
+      <a href="play.html#time"><picture><source media="(max-width: 899px)" srcset="/start/p-time-p.webp" /><img src="/start/p-time.webp" alt="Dragging time" width="1280" height="800" loading="lazy" /></picture><b>Drag time</b></a>
+      <a href="play.html#own"><picture><source media="(max-width: 899px)" srcset="/start/p-own-p.webp" /><img src="/start/p-own.webp" alt="A sheet to paste your own text on" width="1280" height="800" loading="lazy" /></picture><b>Carve your own text</b></a>
+    </div>
+  </section>
+</main>
+<noscript>The pictures here need JavaScript to light them.</noscript>
+<script type="module" src="/src/start/product.ts"></script>
+<script src="https://amogh-code.github.io/signature.js" data-ink="light" defer></script>
+</body>
+</html>

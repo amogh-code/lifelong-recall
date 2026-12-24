@@ -6,7 +6,13 @@
 
 A dark rock wall holds 13.8 billion years. Rub it and carvings wake. Every few carvings the lamp goes out and you rebuild them from memory, dropping the right stone into the hole. Then drag time and watch what you would forget. You can carve your own text too.
 
-How it works, with sources and limits: https://amogh-code.github.io/lifelong-recall/how.html
+| Page | What's there |
+| --- | --- |
+| [Home](https://amogh-code.github.io/lifelong-recall/) | What it is, and Start |
+| [Product](https://amogh-code.github.io/lifelong-recall/product.html) | What you do and what you keep |
+| [About](https://amogh-code.github.io/lifelong-recall/about.html) | Why it exists, and what it can't do |
+| [How it's made](https://amogh-code.github.io/lifelong-recall/made.html) | The light, the forecast, the tests, the trade-offs, the sources |
+| [The wall](https://amogh-code.github.io/lifelong-recall/play.html) | The tool itself |
 
 Built by Amogh Sai Krishnan. [All my cool projects](https://amogh-code.github.io/)
 
@@ -27,7 +33,8 @@ npm test
 | Stones with weight | `src/world/stones.ts` |
 | The memory engine | `src/engine/memory.ts` |
 | Reading your own text | `src/engine/reader.ts` |
-| Start page and How it works page | `index.html`, `how.html`, `src/start/` |
+| The four pages around the wall | `index.html`, `product.html`, `about.html`, `made.html`, `src/start/` |
+| Taking the screenshots, checking every page | `tools/pictures.mjs`, `training/checks/pages.mjs` |
 | Fitting and testing the memory engine | `training/memory/` |
 
 There are no photos, recordings, language models or outside services. Your text and progress stay on your device. The only thing the page loads from elsewhere is the shared signature script on my home page.

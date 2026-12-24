@@ -152,7 +152,7 @@ function doors() {
   const d = $("#doors"); d.innerHTML = ""; const add = (t: string, f: () => void, main = false) => { const b = document.createElement("button"); b.className = "slab" + (main ? " main" : ""); b.textContent = t; b.addEventListener("click", () => { snd.wake(); snd.knock(0.6); f(); }); d.append(b); };
   if (mode === "wall" || mode === "end") {
     const n = walk.stops.length; if (upto < n) add(upto ? "Walk on" : "Start", () => visit(upto), true); else add("All of it, in the dark", () => dark(Array.from({ length: asks() }, (_, i) => i), finish), true);
-    add("Drag time", timeIn, false); add("Carve your own", () => setMode("own")); if (walk !== everything) add("Back to everything", () => { hang(everything); load(); at = 0; overview(); }); if (mode === "end") add("The wall", overview); add("How it works", () => { location.href = "how.html"; });
+    add("Drag time", timeIn, false); add("Carve your own", () => setMode("own")); if (walk !== everything) add("Back to everything", () => { hang(everything); load(); at = 0; overview(); }); if (mode === "end") add("The wall", overview); add("How it's made", () => { location.href = "made.html"; });
   } else if (mode === "time") add("Back to the wall", overview);
 }
 
@@ -257,6 +257,6 @@ function loop(now: number) {
 }
 
 hang(everything); load(); if (upto) for (const [i, p] of kept().entries()) want[i] = mem.facts.has(walk.stops[i].id) ? p ** 2 : 0; frame(true); wall.lamp.x = -0.3; wall.lamp.y = -0.2;
-const start = () => { if (location.hash === "#wall") { overview(); frame(true); } else { openTitle(); setMode("open"); frame(true); } document.body.classList.add("lit"); requestAnimationFrame((t) => { last = t; loop(t); }); };
+const start = () => { const to = location.hash.slice(1); if (to === "wall" || to === "time" || to === "own") { overview(); if (to === "time") timeIn(); if (to === "own") setMode("own"); frame(true); } else { openTitle(); setMode("open"); frame(true); } document.body.classList.add("lit"); requestAnimationFrame((t) => { last = t; loop(t); }); };
 Promise.race([document.fonts.load('700 40px "Alegreya SC"', "Rub the dark awake."), new Promise((r) => setTimeout(r, 2500))]).then(start, start);
 if (import.meta.env.DEV) window.wall = { tick, wall, visit, dark, overview, finish, timeIn, awake, next, stones, setMode, get mem() { return mem; }, get state() { return { mode, at, upto, done, prog }; }, pointer, set upto(n: number) { upto = n; for (let i = 0; i < n; i++) reveal[i] = show[i] = 1; }, step(s: number) { for (let t = 0; t < s; t += 1 / 60) tick(1 / 60); wall.draw(1 / 60); } };

@@ -1,53 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>How it works. Lifelong Recall</title>
-<meta name="description" content="The idea, the method, the sources, and what this wall cannot tell you." />
-<meta name="theme-color" content="#0b0706" /><link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How it's made. Lifelong Recall</title>
+<script>location.replace("made.html" + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=made.html" />
 </head>
-<body class="how">
-<main>
-  <p class="name"><a href="./">Lifelong Recall</a></p>
-  <h1>How it works</h1>
-
-  <section><h2>The idea</h2>
-    <div class="chain" aria-hidden="true"><img src="/start/c1.webp" alt="" /><img src="/start/c2.webp" alt="" /><img src="/start/c3.webp" alt="" /></div>
-    <p>One story, told in order, is easier to keep than a pile of facts. Pulling it out of your own head keeps it longer than looking again.</p></section>
-
-  <section><h2>What the wall does</h2>
-    <ol class="steps"><li><b>1</b>You wake four or five carvings. Each one leads to the next.</li><li><b>2</b>The lamp goes out. You rebuild them, in order.</li><li><b>3</b>One older carving comes back too: the one you are likeliest to lose.</li><li><b>4</b>Every stone you place, right or wrong, reshapes the forecast you see when you drag time.</li></ol></section>
-
-  <section><h2>The forecast</h2>
-    <p>For each carving the engine holds many possible memories at once, some strong, some weak. Try it.</p>
-    <canvas id="spread" role="img" aria-label="A spread of possible memories, from weak to strong"></canvas>
-    <div class="pair"><button class="slab" data-do="1">Remembered</button><button class="slab" data-do="0">Forgot</button><button class="slab" data-do="7">Wait a week</button><button class="slab" data-do="reset" disabled>Start over</button></div>
-    <p class="odds" aria-live="polite"></p></section>
-
-  <section class="two">
-    <div class="yes"><h2>Checked against real numbers</h2>
-      <p>We ran the engine on real people's answers it had never seen. Shorter bars mean smaller mistakes.</p>
-      <h3>MaiMemo: 674 people, 137,417 answers. It came first.</h3><div class="bars" data-set="mm"></div>
-      <h3>Duolingo: 3,152 people, 166,196 answers. It did not.</h3><div class="bars" data-set="duo"></div>
-      <small>Error is log loss. The published models ran at their default settings. Both tests are about words in a new language, not about this wall.</small></div>
-    <div class="no"><h2>Not checked, not proven</h2>
-      <ul><li>Nobody has tested people before and after this wall.</li><li>The forecast has not been checked on anyone who used it.</li><li>Before you have rebuilt anything in the dark, it shows a typical memory, not yours.</li><li>It can't tell you how good your memory is, and it is not a medical test.</li><li>Many early dates are best estimates that scientists still argue over.</li><li>Your own text is read by counting words. It works best in English and sometimes picks a dull word.</li></ul></div>
-  </section>
-
-  <section id="sources"><h2>Sources</h2>
-    <ul class="src">
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger and Karpicke, 2006</a>A week later, people who said it back kept 56%. People who reread kept 42%.</li>
-      <li><a href="https://link.springer.com/article/10.3758/BF03332778">Bower and Clark, 1969</a>Word lists linked into a story were remembered far better.</li>
-      <li><a href="https://github.com/open-spaced-repetition/srs-benchmark">srs-benchmark</a>Published memory fits from 9,291 people. The engine learned from histories simulated from them.</li>
-      <li><a href="https://huggingface.co/datasets/Maimemo/maimemo-algorithm-experiment-01">MaiMemo data</a>Used for testing only.</li>
-      <li><a href="https://github.com/duolingo/halflife-regression">Settles and Meeder, 2016</a>The Duolingo data, used for testing only.</li>
-      <li><a href="https://www.natureasia.com/en/info/press-releases/detail/9213">Nature Asia</a>The oldest dated hand on a cave wall, at least 67,800 years.</li>
-      <li><a href="https://www.smithsonianmag.com/science-nature/the-earliest-example-of-hominid-fire-171693652/">Smithsonian</a>Fire in Wonderwerk Cave, about a million years ago.</li>
-    </ul>
-    <p>The drawings, rock, light and sounds are made by code here. No photos, no recordings, no language models. Your text never leaves your device.</p></section>
-  <p class="end"><a class="slab main big" href="play.html">Start</a><a class="skip" href="https://github.com/amogh-code/lifelong-recall">The code</a></p>
-</main>
-<script type="module" src="/src/start/how.ts"></script>
-<script src="https://amogh-code.github.io/signature.js" data-ink="light" defer></script>
-</body>
+<body style="background:#0b0706;color:#f3d9b4;font:20px Georgia,serif;padding:2em"><a href="made.html" style="color:#ffb25c">How it's made</a></body>
 </html>
