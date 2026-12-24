@@ -23,7 +23,7 @@ function hero(t: number, dt: number, v: View, s: Stage) {
   if (away < 1.6 && v.hand) { x = cx + (v.hand.x - 0.5) * A * z; y = cy + (v.hand.y - 0.5) * z; } else { path = (path + dt * 0.62) % walk.length; const k = Math.floor(path), f = ease((path - k) * 1.6 - 0.6), a = cells[walk[k]], b = cells[walk[(k + 1) % walk.length]]; x = a.x + (b.x - a.x) * f; y = a.y + (b.y - a.y) * f + 0.06 * Math.sin(t * 2.1); }
   if (calm) { x = cells[walk[3]].x; y = cells[walk[3]].y; lx.x = x; ly.x = y; } lx.to(x, dt); ly.to(y, dt); let near = -1, best = 0.62;
   for (const i of walk) { const d = Math.hypot(cells[i].x - lx.x, cells[i].y - ly.x); if (d < best) { best = d; near = i; } if (calm) lit[i] = i < walk[6] ? 0.8 : 0.1; else if (d < 0.5) lit[i] = Math.min(1, lit[i] + dt * 2.6); else lit[i] *= Math.exp(-fade[i] * dt); s.st(i, 1, lit[i] ** 1.6 * 0.95); }
-  const act = everything.acts.filter((a) => a.from <= Math.max(0, near)).pop()!; act.light.forEach((q, k) => { tint[k] += (q * 0.6 + [1, 0.7, 0.4][k] * 0.4 - tint[k]) * Math.min(1, dt * 2); });
+  const act = everything.acts.filter((a) => a.from <= Math.max(0, near)).pop()!; act.light.forEach((q, k) => { tint[k] += (q * 0.35 + [1, 0.7, 0.4][k] * 0.65 - tint[k]) * Math.min(1, dt * 2); });
   if (near !== said && near >= 0) { said = near; now.replaceChildren(Object.assign(document.createElement("b"), { textContent: stops[near].title }), stops[near].when); }
   s.lamp(lx.x, ly.x - 0.06, 1.15 * (1 + 0.04 * Math.sin(t * 11.3) * Math.sin(t * 7.1)), tint, 1.9); s.wall.moon = 0.07; if (!calm && Math.random() < dt * 10) s.wall.speck(lx.x, ly.x, 1, { spread: 1.1, speed: 0.03, still: true, size: 0.011, life: 5 });
 }

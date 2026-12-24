@@ -22,7 +22,7 @@ canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #140b07 c
 .know li { padding: .5em 0; border-bottom: 1px solid #ffd9ab2e; } .know a:not(.slab) { display: inline-block; padding: 14px 0; }
 
 .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } picture, img { display: block; max-width: 100%; } img { height: auto; } section { overflow-x: clip; }
-.rail li { min-width: 0; } .now { color: var(--dim); } .now b { font: 700 1.25em/1.1 "Alegreya SC", Georgia, serif; } #hero { contain: size; border-radius: 0; box-shadow: none; aspect-ratio: auto; background-image: none; } .unlit #hero { background: url(/start/p-wall.webp) 100% 60% / 64% auto no-repeat; }
+.rail li { min-width: 0; } .now { color: var(--dim); } .now b { font: 700 1.25em/1.1 "Alegreya SC", Georgia, serif; } .first { isolation: isolate; } #hero { contain: size; border-radius: 0; box-shadow: none; aspect-ratio: auto; background-image: none; } .unlit #hero { background: url(/start/p-wall.webp) 100% 60% / 64% auto no-repeat; }
 
 /* the ledge: four carved stones that take you around, and the one that starts */
 .ledge { position: fixed; z-index: 20; display: flex; align-items: center; gap: 4px; } .ledge a[data-glyph] { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--pale); line-height: 1; border-radius: 48% 52% 46% 54% / 56% 48% 52% 44%; transition: scale .5s var(--spring), rotate .6s var(--spring); }
